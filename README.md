@@ -61,3 +61,7 @@ mvn spring-boot:run -pl notification-service
 
 - Email: manager@factory.com
 - Password: password123
+
+## Contributors
+
+- motionmanjevin
