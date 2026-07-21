@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" fill="none" role="img" aria-label="Worker Shift">
+  <title>Worker Shift</title>
+  <defs>
+    <linearGradient id="ribbon" x1="16" y1="48" x2="344" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#05122E"/>
+      <stop offset="20%" stop-color="#0A2A5C"/>
+      <stop offset="42%" stop-color="#1856A8"/>
+      <stop offset="62%" stop-color="#0E8FB0"/>
+      <stop offset="82%" stop-color="#00B8C0"/>
+      <stop offset="100%" stop-color="#00D6C8"/>
+    </linearGradient>
+    <linearGradient id="foldW" x1="130" y1="30" x2="200" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#01060F" stop-opacity="0.05"/>
+      <stop offset="40%" stop-color="#01060F" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#01060F" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="foldS" x1="240" y1="70" x2="300" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#002A30" stop-opacity="0.08"/>
+      <stop offset="45%" stop-color="#001A1E" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#002A30" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <!-- W left outer leg -->
+  <path fill="url(#ribbon)" d="M22 42 L84 42 L152 176 L126 214 C116 226 100 230 84 230 L40 230 C30 230 24 220 30 210 L84 100 L54 100 Z"/>
+
+  <!-- W middle peak -->
+  <path fill="url(#ribbon)" d="M112 42 L170 42 L222 146 L176 226 C168 236 154 238 144 230 L118 208 L176 96 L148 96 Z"/>
+  <path fill="url(#foldW)" d="M148 96 L176 96 L222 146 L176 226 C168 236 154 238 144 230 L118 208 Z"/>
+
+  <!-- W right → S spine -->
+  <path fill="url(#ribbon)" d="M198 42 L254 42 L302 138 C314 162 328 178 348 184 C356 188 356 200 348 206 L312 226 C286 238 262 226 252 198 L210 110 L236 110 Z"/>
+
+  <!-- S lower bowl -->
+  <path fill="url(#ribbon)" d="M252 198 C262 226 286 238 312 226 L336 214 C350 206 358 216 350 228 C336 250 300 260 262 252 C216 242 190 216 190 176 C190 150 210 136 238 140 C258 144 270 158 270 176 C270 194 258 206 252 198 Z"/>
+
+  <!-- S upper hook -->
+  <path fill="url(#ribbon)" d="M254 42 L342 42 C352 42 356 52 350 60 L322 92 C300 118 288 136 288 158 C288 174 300 184 318 184 L338 184 C348 184 352 194 346 202 L322 222 C278 222 246 198 246 156 C246 118 270 92 308 62 L286 62 C272 62 262 54 254 42 Z"/>
+
+  <!-- S overlap fold -->
+  <path fill="url(#foldS)" d="M268 100 C286 122 292 138 292 156 C292 170 302 180 318 180 L330 180 L312 210 C276 210 256 188 256 156 C256 130 260 114 268 100 Z"/>
+</svg>
