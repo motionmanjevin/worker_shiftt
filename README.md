@@ -2,6 +2,8 @@
 
 A Spring Boot microservices backend for a mobile workforce management app for manufacturing factories in Ghana.
 
+**For full documentation, see [DOCUMENTATION.md](./DOCUMENTATION.md).**
+
 ## Services
 
 - **API Gateway** (Port 8080): Routes traffic and validates JWT
