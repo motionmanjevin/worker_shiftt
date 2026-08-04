@@ -72,6 +72,26 @@ No Supabase setup required! On the login screen, tap:
 7. Copy `.env.example` to `.env` and fill in your credentials
 8. Restart Expo (`npx expo start --clear`)
 
+## Spring Boot API (Render)
+
+Supabase stays responsible for **auth + database**. The Spring Boot service under `backend/` handles **compute APIs** (schedule optimize, task verification analysis, performance coaching, report formatting).
+
+### Deploy
+
+1. Push the repo to GitHub
+2. On [Render](https://dashboard.render.com): **New Web Service**
+   - Root Directory: `backend`
+   - Runtime: **Docker**
+   - Health Check Path: `/api/health`
+3. Optional env var: `OPENAI_API_KEY` (server-side; preferred over `EXPO_PUBLIC_AI_API_KEY`)
+4. Set in the Expo `.env`:
+
+```env
+EXPO_PUBLIC_API_URL=https://YOUR-SERVICE.onrender.com
+```
+
+Local Docker: see `backend/README.md`.
+
 ### How accounts work
 
 | Role | How they join |
@@ -108,6 +128,7 @@ src/
   utils/                # Formatting & helpers
 supabase/
   schema.sql            # Database schema with RLS
+backend/                # Spring Boot compute API (Render)
 ```
 
 ## Tech Stack
@@ -117,12 +138,13 @@ supabase/
 | Framework | React Native + Expo SDK 57 |
 | Language | TypeScript |
 | Navigation | Expo Router (file-based) |
-| Backend | Supabase (Auth, Database, RLS) |
+| Auth + DB | Supabase (Auth, Postgres, RLS) |
+| Compute API | Spring Boot 3 on Render |
 | State | Zustand |
 | UI | Custom glassmorphic components |
 | Blur | expo-blur |
 | Dates | date-fns |
-| AI | Local analysis + optional OpenAI |
+| AI | Spring API (+ optional OpenAI server-side) |
 
 ## Database Schema
 

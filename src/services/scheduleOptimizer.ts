@@ -4,6 +4,7 @@ import { SALON_SKILL_HINTS } from '@/data/salon';
 import { shiftService } from '@/services/shiftService';
 import { staffService } from '@/services/staffService';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { apiRequest, isApiConfigured } from '@/lib/api';
 
 interface OptimizationInput {
   shifts: Shift[];
@@ -26,11 +27,88 @@ export const scheduleOptimizer = {
       staffService.getStaff(companyId),
     ]);
 
+    const staffOnly = staff.filter((s) => s.role === 'staff');
+    if (isApiConfigured) {
+      try {
+        return await this.optimizeViaApi(shifts, staffOnly);
+      } catch {
+        // Fall through to on-device optimizer
+      }
+    }
+
     return this.optimize({
       shifts,
-      staff: staff.filter((s) => s.role === 'staff'),
+      staff: staffOnly,
       constraints: { maxHoursPerWeek: 40, skillMatching: true },
     });
+  },
+
+  async optimizeViaApi(shifts: Shift[], staff: Profile[]): Promise<ScheduleRecommendationItem[]> {
+    const rows = await apiRequest<
+      Array<{
+        shiftId?: string;
+        staffId: string;
+        staffName: string;
+        shiftTitle: string;
+        startTime: string;
+        endTime: string;
+        confidence: number;
+        reason: string;
+        kind?: 'fill' | 'backup' | 'review';
+      }>
+    >('/api/v1/schedule/optimize', {
+      method: 'POST',
+      body: {
+        shifts: shifts.map((s) => ({
+          id: s.id,
+          title: s.title,
+          description: s.description,
+          notes: s.notes,
+          startTime: s.start_time,
+          endTime: s.end_time,
+          status: s.status,
+          minStaff: s.min_staff,
+          maxStaff: s.max_staff,
+          assignments: (s.assignments ?? []).map((a) => ({
+            staffId: a.staff_id,
+            staff: a.staff
+              ? {
+                  id: a.staff.id,
+                  fullName: a.staff.full_name,
+                  role: a.staff.role,
+                  position: a.staff.position,
+                  department: a.staff.department,
+                  isActive: a.staff.is_active,
+                  skills: a.staff.skills,
+                }
+              : undefined,
+          })),
+        })),
+        staff: staff.map((s) => ({
+          id: s.id,
+          fullName: s.full_name,
+          role: s.role,
+          position: s.position,
+          department: s.department,
+          isActive: s.is_active,
+          skills: s.skills,
+        })),
+        maxHoursPerWeek: 40,
+        skillMatching: true,
+      },
+    });
+
+    return rows.map((r) => ({
+      shift_id: r.shiftId,
+      staff_id: r.staffId,
+      staff_name: r.staffName,
+      shift_title: r.shiftTitle,
+      start_time: r.startTime,
+      end_time: r.endTime,
+      confidence: r.confidence,
+      reason: r.reason,
+      kind: r.kind,
+    }));
   },
 
   optimize(input: OptimizationInput): ScheduleRecommendationItem[] {

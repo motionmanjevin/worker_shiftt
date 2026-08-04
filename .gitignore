@@ -42,6 +42,9 @@ yarn-error.*
 /ios
 /android
 
+# Spring Boot
+backend/target/
+
 .agents/
 .claude/
 node_modules/

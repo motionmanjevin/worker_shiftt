@@ -32,6 +32,7 @@ export default function VerifyTaskScreen() {
   const [angle, setAngle] = useState<'primary' | 'secondary'>('primary');
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [decision, setDecision] = useState<'confirmed' | 'flagged' | null>(null);
+  const [verdict, setVerdict] = useState<ReturnType<typeof verificationService.analyze> | null>(null);
 
   const source = angle === 'primary' ? CCTV_FOOTAGE.primary : CCTV_FOOTAGE.secondary;
   const player = useVideoPlayer(CCTV_FOOTAGE.primary, (p) => {
@@ -54,10 +55,20 @@ export default function VerifyTaskScreen() {
     };
   }, [source, player]);
 
-  const verdict = useMemo(
-    () => (payload ? verificationService.analyze(payload) : null),
-    [payload]
-  );
+  useEffect(() => {
+    let cancelled = false;
+    if (!payload) {
+      setVerdict(null);
+      return;
+    }
+    (async () => {
+      const result = await verificationService.analyzeRemote(payload);
+      if (!cancelled) setVerdict(result);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [payload]);
 
   const onClose = async () => {
     if (params.notificationId) {

@@ -1,5 +1,6 @@
 import { JobAssignment, TaskVerificationPayload, TaskVerificationVerdict } from '@/types';
 import { CCTV_FOOTAGE } from '@/services/notificationService';
+import { apiRequest, isApiConfigured } from '@/lib/api';
 
 function minutesBetween(a?: string, b?: string): number | null {
   if (!a || !b) return null;
@@ -28,6 +29,38 @@ export const verificationService = {
       footage_primary: CCTV_FOOTAGE.primary,
       footage_secondary: CCTV_FOOTAGE.secondary,
     };
+  },
+
+  async analyzeRemote(payload: TaskVerificationPayload): Promise<TaskVerificationVerdict> {
+    if (!isApiConfigured) {
+      return this.analyze(payload);
+    }
+    try {
+      const remote = await apiRequest<{
+        verdict: TaskVerificationVerdict['verdict'];
+        confidence: number;
+        summary: string;
+        evidence: string[];
+        timestamps: TaskVerificationVerdict['timestamps'];
+      }>('/api/v1/verification/analyze', {
+        method: 'POST',
+        body: {
+          jobAssignmentId: payload.job_assignment_id,
+          staffId: payload.staff_id,
+          staffName: payload.staff_name,
+          taskTitle: payload.task_title,
+          shiftTitle: payload.shift_title,
+          startedAt: payload.started_at,
+          completedAt: payload.completed_at,
+          claimedAt: payload.claimed_at,
+          footagePrimary: payload.footage_primary,
+          footageSecondary: payload.footage_secondary,
+        },
+      });
+      return remote;
+    } catch {
+      return this.analyze(payload);
+    }
   },
 
   /** Local AI-style verdict from timestamps + claimed activity (footage streamed for review). */

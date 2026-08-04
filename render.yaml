@@ -1,0 +1,17 @@
+# Deploy from repo root: Render Blueprint
+# Or create a Web Service with Root Directory = backend
+
+services:
+  - type: web
+    name: workershift-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: JAVA_OPTS
+        value: -Xmx512m
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini

@@ -9,6 +9,7 @@ import {
 import { DEMO_PERFORMANCE, DEMO_STAFF, DEMO_JOB_ASSIGNMENTS, DEMO_JOBS } from '@/data/demo';
 import { jobService } from '@/services/jobService';
 import { staffService } from '@/services/staffService';
+import { apiRequest, isApiConfigured } from '@/lib/api';
 
 function scoresFromAssignments(
   assignments: JobAssignment[],
@@ -223,6 +224,45 @@ export const performanceService = {
     }
 
     const scores = scoresFromAssignments(assignments);
+
+    if (isApiConfigured) {
+      try {
+        const remote = await apiRequest<{
+          overallScore: number;
+          punctualityScore: number;
+          taskCompletionRate: number;
+          qualityScore: number;
+          efficiencyScore: number;
+          analysis: string;
+          recommendations: string[];
+          strengths: string[];
+          areasForImprovement: string[];
+        }>('/api/v1/performance/analyze', {
+          method: 'POST',
+          body: {
+            staffId,
+            fullName: staff?.full_name,
+            position: staff?.position,
+            department: staff?.department,
+            scores: {
+              overallScore: scores.overallScore,
+              punctualityScore: scores.punctualityScore,
+              completionRate: scores.completionRate,
+              avgQuality: scores.avgQuality,
+              efficiencyScore: scores.efficiencyScore,
+            },
+            taskSummaries: assignments.map((ja) => {
+              const title = ja.job?.title ?? DEMO_JOBS.find((j) => j.id === ja.job_id)?.title ?? 'Task';
+              return `${title}: ${ja.status}${ja.quality_score ? ` (quality: ${ja.quality_score})` : ''}`;
+            }),
+            preferOpenAi: true,
+          },
+        });
+        return remote;
+      } catch {
+        // Fall through
+      }
+    }
 
     const apiKey = process.env.EXPO_PUBLIC_AI_API_KEY;
     if (apiKey && apiKey !== 'your-openai-api-key' && apiKey.length > 10 && isSupabaseConfigured) {
